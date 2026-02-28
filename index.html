@@ -894,26 +894,24 @@
     }
 
     /* Mobile Responsiveness */
-    @media (max-width: 480px) {
+    @media (max-width: 600px) {
       .card {
-        width: 145px;
-        height: 200px;
+        width: calc(100vw - 32px);
+        height: auto;
+        min-height: 560px;
       }
-
-      .card-name-text {
-        font-size: 8pt;
-      }
-
-      .title-main {
-        font-size: 36px;
-      }
-
-      .emoji-row {
-        font-size: 48px;
-        letter-spacing: 10px;
-      }
+      .card-name-text { font-size: 13pt; }
+      .card-hp { font-size: 13pt; }
+      .card-type-icon { font-size: 18pt; }
+      .poke-type-badge { font-size: 9pt; padding: 3pt 8pt; }
+      .card-illustration-window { flex: 0 0 200px; }
+      .card-info-panel { font-size: 10pt; }
+      .card-spotted { padding: 10px; font-size: 13pt; }
+      .card-rarity-badge { font-size: 10pt; }
+      .card-category-pill { font-size: 9pt; padding: 3pt 8pt; }
+      .title-main { font-size: 36px; }
+      .emoji-row { font-size: 48px; letter-spacing: 10px; }
     }
-  
 
     /* Card grid */
     .card-grid {
@@ -922,6 +920,14 @@
       gap: 12px;
       padding: 8px;
       justify-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 16px;
+      }
     }
 
     /* Photo lightbox */
@@ -1482,6 +1488,16 @@
   <div class="app-container">
 
     <div class="screen title-screen active" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">
+      <!-- Cover photo -->
+      <div id="cover-photo-wrap" style="position:relative;margin-bottom:16px;" onclick="document.getElementById('cover-photo-input').click()">
+        <div id="cover-photo-placeholder" style="width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.1);border:3px dashed rgba(255,255,255,0.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.6);font-size:13px;gap:6px;">
+          <span style="font-size:32px;">📸</span>
+          <span>Add your photo</span>
+        </div>
+        <img id="cover-photo-img" style="width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid #FDD835;box-shadow:0 4px 20px rgba(0,0,0,0.4);display:none;cursor:pointer;" src="" alt="Cover photo">
+        <div id="cover-photo-change" style="display:none;position:absolute;bottom:4px;right:4px;background:#FDD835;border-radius:50%;width:32px;height:32px;align-items:center;justify-content:center;font-size:16px;cursor:pointer;">✏️</div>
+      </div>
+      <input type="file" id="cover-photo-input" accept="image/*" style="display:none" onchange="saveCoverPhoto(this)">
       <div class="emoji-row" style="font-size:40px;margin-bottom:12px;">🐊🐠🦅🐢</div>
       <h1 style="font-family:'Fredoka',sans-serif;color:#FDD835;font-size:32px;margin:0;">Florida Man 2026</h1>
       <p style="font-size:16px;color:#B2DFDB;margin:8px 0 24px;">Animal Spotting Field Guide</p>
@@ -2034,9 +2050,41 @@
       setTimeout(startTrivia,1500);
     }
 
+    // Cover photo
+    function saveCoverPhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        try { localStorage.setItem('flman_cover_photo', dataUrl); } catch(err) {}
+        applyCoverPhoto(dataUrl);
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+    function applyCoverPhoto(dataUrl) {
+      const img = document.getElementById('cover-photo-img');
+      const placeholder = document.getElementById('cover-photo-placeholder');
+      const changeBtn = document.getElementById('cover-photo-change');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+        changeBtn.style.display = 'flex';
+      } else {
+        img.style.display = 'none';
+        placeholder.style.display = 'flex';
+        changeBtn.style.display = 'none';
+      }
+    }
+
     document.addEventListener('DOMContentLoaded',function(){
       loadState();
       document.getElementById('cameraInput').addEventListener('change',handlePhoto);
+      // Load saved cover photo
+      try {
+        const saved = localStorage.getItem('flman_cover_photo');
+        if (saved) applyCoverPhoto(saved);
+      } catch(e) {}
     });
   </script>
 </body>
